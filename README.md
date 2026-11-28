@@ -1,68 +1,72 @@
 # XCIPTV Tablet UI Mode
 
-XCIPTV'nin TV veya hibrit Android cihazlarda **tablet/normal arayüz modunda** açılmasını sağlayan, yalnızca `com.nathnetwork.xciptv` paketini etkileyen küçük bir LSPosed modülüdür.
+An app-scoped LSPosed module that makes XCIPTV open in **tablet/normal UI mode** on Android TV and hybrid Android devices. It affects only the `com.nathnetwork.xciptv` package.
 
-## Neyi çözüyor?
+## What problem does it solve?
 
-Bazı hibrit Android cihazlarda hem TV hem dokunmatik ekran özellikleri bulunur. Sistem `UI_MODE_TYPE_TELEVISION` bildirdiğinde XCIPTV kendisini TV uygulaması gibi açar; arayüz kumandaya göre şekillenir ve dokunmatik kullanım bazı ekranlarda yetersiz kalabilir.
+Some hybrid Android devices provide both TV features and a touchscreen. When the system reports `UI_MODE_TYPE_TELEVISION`, XCIPTV selects its TV interface. That interface is designed primarily for remote-control navigation, so touch interaction may be limited or inconvenient on certain screens.
 
-Bu modül, yalnız XCIPTV süreci içinde yapılan şu çağrının sonucunu değiştirir:
+This module changes the result of the following call only inside XCIPTV:
 
 ```java
 UiModeManager.getCurrentModeType()
 ```
 
-XCIPTV bu çağrıdan `UI_MODE_TYPE_NORMAL` sonucunu alır ve cihazı tablet/normal Android cihaz olarak değerlendirir. Cihazın genel TV modu, diğer uygulamalar ve sistem arayüzü değişmez.
+XCIPTV receives `UI_MODE_TYPE_NORMAL` and treats the device as a normal/tablet Android device. The device's global TV mode, the system interface, and all other applications remain unchanged.
 
-## Özellikler
+## Features
 
-- Yalnızca `com.nathnetwork.xciptv` paketinde çalışır.
-- XCIPTV APK'sını değiştirmez veya yeniden paketlemez.
-- Uygulama verilerine ve kullanıcı ayarlarına dokunmaz.
-- Cihazın genel `uiMode` değerini değiştirmez.
-- Yeniden başlatmalardan sonra LSPosed üzerinden kalıcı çalışır.
-- Modül devre dışı bırakıldığında davranış tamamen eski haline döner.
+- Runs only inside `com.nathnetwork.xciptv`.
+- Does not modify or repackage the XCIPTV APK.
+- Does not access or alter XCIPTV user data or settings.
+- Does not change the device-wide `uiMode` value.
+- Remains active after reboots through LSPosed.
+- Restores the original behavior completely when the module is disabled.
 
-## Gereksinimler
+## Requirements
 
-- Root erişimi
-- Çalışan bir LSPosed kurulumu (cihaza göre Zygisk veya Riru)
+- Root access
+- A working LSPosed installation (Zygisk or Riru, depending on the device)
 - XCIPTV (`com.nathnetwork.xciptv`)
 
-> Bu proje XCIPTV'nin kendisini veya değiştirilmiş bir XCIPTV APK'sını içermez. Yalnızca çalışma anındaki Android API sonucunu uygulamaya özel olarak değiştirir.
+> This project does not include XCIPTV or a modified XCIPTV APK. It only changes an Android API result at runtime for the selected application.
 
-## Kurulum
+## Installation
 
-1. [Releases](https://github.com/AydinFatoglu/XCIPTV-Tablet-Mode/releases) bölümünden modül APK'sını indirin.
-2. APK'yı normal bir Android uygulaması gibi kurun.
-3. LSPosed Manager'ı açın ve **XCIPTV Tablet UI Mode** modülünü etkinleştirin.
-4. Kapsam olarak yalnızca **XCIPTV (`com.nathnetwork.xciptv`)** paketini seçin.
-5. XCIPTV'yi zorla durdurup yeniden açın. Gerekirse cihazı yeniden başlatın.
+1. Download the module APK from [Releases](https://github.com/AydinFatoglu/XCIPTV-Tablet-Mode/releases).
+2. Install the APK as a normal Android application.
+3. Open LSPosed Manager and enable **XCIPTV Tablet UI Mode**.
+4. Select only **XCIPTV (`com.nathnetwork.xciptv`)** as the module scope.
+5. Force-stop and reopen XCIPTV. Reboot the device if necessary.
 
-## Kaldırma
+## Uninstallation
 
-LSPosed Manager içinden modülü kapatın veya modül APK'sını kaldırın. Ardından XCIPTV'yi zorla durdurup yeniden açın. Uygulama tekrar cihazın gerçek TV modu sonucunu kullanır.
+Disable the module in LSPosed Manager or uninstall the module APK. Then force-stop and reopen XCIPTV. The application will use the device's real TV mode again.
 
-## Teknik çalışma şekli
+## How it works
 
-Modül, XCIPTV süreci yüklenirken `UiModeManager.getCurrentModeType()` metodunu Xposed API ile hook eder ve dönüş değerini `Configuration.UI_MODE_TYPE_NORMAL` olarak ayarlar. Paket adı kontrolü ve LSPosed kapsamı birlikte kullanıldığı için hook başka süreçlerde uygulanmaz.
+When the XCIPTV process loads, the module hooks `UiModeManager.getCurrentModeType()` through the Xposed API and replaces its return value with `Configuration.UI_MODE_TYPE_NORMAL`. The package-name check and LSPosed scope work together to ensure that the hook is not applied to other processes.
 
-Ana hook kodu: [`XCIPTVTabletMode.java`](src/com/aydinfatoglu/xciptvtabletuimode/XCIPTVTabletMode.java)
+Main hook implementation: [`XCIPTVTabletMode.java`](src/com/aydinfatoglu/xciptvtabletuimode/XCIPTVTabletMode.java)
 
-## Test edilen ortam
+## Tested environment
 
 - Android 11 / API 30
-- 32-bit ARM kullanıcı alanı
+- 32-bit ARM userspace
 - Magisk + Riru + LSPosed
 - XCIPTV 7.0
-- Sistem genel modu test sırasında TV (`UI_MODE_TYPE_TELEVISION`) olarak kalmıştır.
+- The device-wide mode remained TV (`UI_MODE_TYPE_TELEVISION`) during testing.
 
-Farklı Android, LSPosed veya XCIPTV sürümlerinde davranış değişebilir.
+Behavior may differ with other Android, LSPosed, or XCIPTV versions.
 
-## Güvenlik ve sorumluluk
+## Verification
 
-Root ve LSPosed sistem seviyesinde değişikliklerdir. Kurulumdan önce cihazınızın geri yüklenebilir bir yedeğini bulundurun. Bu proje bağımsız bir topluluk aracıdır; XCIPTV veya LSPosed geliştiricileriyle bağlantılı değildir.
+The SHA-256 checksum for each published APK is included with the corresponding GitHub release and in [`release/SHA256SUMS.txt`](release/SHA256SUMS.txt).
 
-## Lisans
+## Safety and disclaimer
+
+Root and LSPosed make system-level changes. Keep a restorable backup of your device before installation. This is an independent community project and is not affiliated with XCIPTV or the LSPosed developers.
+
+## License
 
 [MIT](LICENSE)
