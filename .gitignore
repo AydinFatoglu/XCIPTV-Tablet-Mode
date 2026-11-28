@@ -1,0 +1,29 @@
+# Local Android build outputs
+build/
+build2/
+build3/
+build4/
+build5/
+*.class
+*.dex
+*.idsig
+
+# Signing material must never be committed
+*.keystore
+*.jks
+*.p12
+
+# Device-specific LSPosed data and verification captures
+final-verify/
+lspd-db-inspect/
+*.db
+*.db-shm
+*.db-wal
+
+# IDE and OS files
+.gradle/
+.idea/
+local.properties
+*.iml
+.DS_Store
+Thumbs.db
